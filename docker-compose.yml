@@ -1,0 +1,41 @@
+
+services:
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile.jenkins
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      DOCKER_HOST: tcp://docker:2375
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    depends_on:
+      - docker
+    networks:
+      - ci-network
+
+  docker:
+    image: docker:27-dind
+    container_name: docker-dind
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    command: ["--host=tcp://0.0.0.0:2375"]
+    ports:
+      - "5001:5001"
+      - "5002:5002"
+    volumes:
+      - docker_data:/var/lib/docker
+    networks:
+      - ci-network
+
+volumes:
+  jenkins_home:
+  docker_data:
+
+networks:
+  ci-network:
+    driver: bridge
